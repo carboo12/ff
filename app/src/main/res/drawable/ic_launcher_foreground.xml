@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer Safe Zone Ring -->
+    <path
+        android:strokeColor="#1E3A8A"
+        android:strokeWidth="1.5"
+        android:fillColor="#00000000"
+        android:pathData="M54,24 A30,30 0 1,1 53.9,24 Z" />
+    
+    <!-- Converging Highway Lanes (Perspective) -->
+    <path
+        android:fillColor="#1E293B"
+        android:pathData="M48,78 L60,78 L56,48 L52,48 Z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.5"
+        android:fillColor="#00000000"
+        android:pathData="M54,78 L54,48" />
+
+    <!-- Navigation Hub Ring in the center -->
+    <path
+        android:fillColor="#00F2FE"
+        android:pathData="M54,34 C44,34 38,40 38,48 C38,57 54,72 54,72 C54,72 70,57 70,48 C70,40 64,34 54,34 Z" />
+    
+    <!-- White center core representing delivery parcel -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M48,44 H60 V52 H48 Z" />
+    <path
+        android:strokeColor="#001F3F"
+        android:strokeWidth="1"
+        android:fillColor="#00000000"
+        android:pathData="M48,48 L60,48 M54,44 L54,52" />
+</vector>

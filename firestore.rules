@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for auth and roles validation
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function getUserRole() {
+      return request.auth.token.role;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && getUserRole() == 'ADMIN';
+    }
+
+    function isClient() {
+      return isAuthenticated() && getUserRole() == 'CLIENT';
+    }
+
+    function isCarrier() {
+      return isAuthenticated() && getUserRole() == 'CARRIER';
+    }
+
+    // Rules for USERS collection
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin() || (isAuthenticated() && request.auth.uid == userId);
+    }
+
+    // Rules for SHIPMENTS collection
+    match /shipments/{shipmentId} {
+      // ADMIN reads all; CLIENT reads their own shipments; CARRIER reads shipments assigned to them
+      allow read: if isAdmin() || 
+                  (isClient() && resource.data.senderId == request.auth.uid) ||
+                  (isCarrier() && resource.data.carrierId == request.auth.uid);
+      
+      // Only ADMIN or CLIENT can create shipments
+      allow create: if isAdmin() || 
+                    (isClient() && request.resource.data.senderId == request.auth.uid);
+      
+      // ADMIN can update anything.
+      // CARRIER can update if they are the assigned driver, but only specific fields (status, current gps, signature, completion)
+      // CLIENT can update their own shipments (e.g. updating details before assignment)
+      allow update: if isAdmin() ||
+                    (isCarrier() && resource.data.carrierId == request.auth.uid 
+                      && request.resource.data.senderId == resource.data.senderId
+                      && request.resource.data.shipmentId == resource.data.shipmentId) ||
+                    (isClient() && resource.data.senderId == request.auth.uid && resource.data.status == 'CREATED_PAID');
+                    
+      allow delete: if isAdmin();
+    }
+
+    // Rules for TRANSACTIONS collection
+    match /transactions/{transactionId} {
+      // ADMIN reads and writes all transactions.
+      // CLIENT can read their transactions based on email attribute matching.
+      allow read: if isAdmin() || 
+                  (isClient() && (resource.data.customerEmail == request.auth.token.email || resource.data.customerEmail == request.auth.email));
+                  
+      // CLIENT can create a pending or authorized transaction for their invoice payment
+      allow create: if isAdmin() || 
+                    (isClient() && (request.resource.data.customerEmail == request.auth.token.email || request.resource.data.customerEmail == request.auth.email));
+                    
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+  }
+}

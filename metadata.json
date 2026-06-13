@@ -1,0 +1,6 @@
+{
+  "name": "NicaRuta Compartida",
+  "description": "Plataforma de logística SaaS multi-rol con paneles de Cliente, Transportista y Administrador, compatible con sincronización offline-first y validación de transacciones.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
